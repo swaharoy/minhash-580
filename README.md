@@ -55,6 +55,29 @@ Datasets: hosts, configs, revisions, threads, code, logs, docs, tickets (370 tas
 citations are used only in offline checks). Model `gemini-3.5-flash-lite`, 30 turns per task,
 sub-agents off, the same prompt in every configuration.
 
+**Everything in one go.** Set the three paths, then paste the whole block from inside this
+repository (Gemini key set up as above; ≈ 80M input tokens, ≈ $25, a few hours). It writes every
+log, table and figure to `$OUT`; if it is interrupted, paste it again and it resumes.
+
+```bash
+SPARTACUS=/path/to/Spartacus                          # the harness repository
+DATASETS=/path/to/Assignment2_COMP_580/assignment2/datasets
+OUT=results                                           # output folder (created if missing)
+
+R="python3 run.py --spartacus $SPARTACUS --datasets-dir $DATASETS --results $OUT" && \
+$R offline && \
+$R live --config baseline,content --no-bundle --workers 2 --max-tokens 90000000 && \
+$R diagnose --no-bundle --workers 2 && \
+$R diagnose --out diagnose_bundle --workers 2 && \
+$R replay && \
+python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt && \
+.venv/bin/python analyze.py --results $OUT
+```
+
+Results: `$OUT/tables/` and `$OUT/figures/` (and the logs under `$OUT/runs/`). The block is the
+table below without the pilot (step 2), whose tasks the full run includes. The paths must not
+contain spaces.
+
 | Step | Command | LLM cost |
 |---|---|---|
 | 1. Offline analyses: MinHash accuracy, (K, L) sweep, LSH scaling, threshold calibration and sweeps, fold simulation | `python3 run.py offline` | none (≈ 1 min) |
