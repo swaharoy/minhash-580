@@ -34,9 +34,11 @@ or point `run.py` at them from anywhere (global options go before the command):
   Names are looked up under `--datasets-dir` (default `../Assignment2_COMP_580/assignment2/datasets`).
 - **Spartacus:** `--spartacus <path to the repository>` or `SPARTACUS_HOME`; otherwise
   `../Spartacus` if present, else the installed package (`pip install <path to Spartacus>`).
-- **Output:** `--results <folder>` (default `results/`). A task already logged in that folder is
-  skipped, so for a fresh run (or held-out tasks that reuse task ids) use a new folder:
-  `python3 run.py --results /tmp/fresh live --datasets <path>`.
+- **Output:** `--results <folder>` (default `results/`, created on the first run; no results are
+  committed). A task already logged in that folder is skipped, so an interrupted run resumes; to
+  start over, or to run held-out tasks that reuse task ids, use a new folder for every step,
+  including `analyze.py`: `python3 run.py --results /tmp/fresh live --datasets <path>`, then
+  `.venv/bin/python analyze.py --results /tmp/fresh`.
 
 - Python ≥ 3.9. `run.py` and the three method files need only the standard library.
 - `analyze.py` needs matplotlib: `python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`.
@@ -61,7 +63,7 @@ sub-agents off, the same prompt in every configuration.
 | 4. Diagnosis: content v1 again, with transcripts, on the tasks where a fold fired | `python3 run.py diagnose --no-bundle --workers 2` | ≈ 8M input tokens |
 | 5. Final content design (v2, bundling) on the same tasks | `python3 run.py diagnose --out diagnose_bundle --workers 2` | ≈ 7M input tokens |
 | 6. Task-only and both configurations, content v2 on all tasks, threshold sweep | `python3 run.py replay` | none |
-| 7. Tables and figures | `.venv/bin/python analyze.py` | none |
+| 7. Tables and figures (from everything above) | `.venv/bin/python analyze.py` | none |
 
 **Content design iterations.** The main run (step 3) used the first content design (v1,
 `--no-bundle`). It saved no tokens: folds fired in only 62 of 370 tasks, and in those the agent

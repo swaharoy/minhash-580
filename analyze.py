@@ -5,6 +5,7 @@
 Inputs:  results/offline/*.json (run.py offline), results/runs/<config>/*.jsonl (run.py live
          and run.py replay), results/replay/threshold_sweep.json, results/diagnose/ (optional).
 Outputs: results/tables/*.csv and *.tex, results/figures/*.pdf and *.png.
+With --results <folder>, reads and writes that folder instead (as run.py --results).
 """
 
 import csv
@@ -541,7 +542,14 @@ def _content_defaults():
     return types.SimpleNamespace(MIN_SIMILARITY=get("MIN_SIMILARITY"), MIN_SAVING=get("MIN_SAVING"))
 
 
-def main():
+def main(argv=None):
+    global RESULTS, TABLES, FIGURES
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--results", default=RESULTS,
+                        help="folder written by run.py (default: results/ of this repository)")
+    RESULTS = os.path.realpath(parser.parse_args(argv).results)
+    TABLES, FIGURES = os.path.join(RESULTS, "tables"), os.path.join(RESULTS, "figures")
     runs = load_runs()
     print("runs: %s" % {c: len(runs[c]) for c in CONFIGS})
     if all(runs[c] for c in CONFIGS):
