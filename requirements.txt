@@ -1,0 +1,1 @@
+matplotlib>=3.8   # analyze.py only; run.py, minhash.py, policy.py and content.py use the standard library
